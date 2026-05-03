@@ -1,0 +1,12 @@
+# Ruff configuration
+[tool.ruff]
+line-length = 120
+lint.select = ["ALL"]
+lint.ignore = [
+  "COM812", # conflicts with formatter
+  "CPY",    # no copyright
+  "D",      # pydocstyle: enable later for public APIs if publishing a library
+  "ISC001", # conflicts with formatter
+  "TRY002", # Create your own extenstion
+  "S104" # Possible binding all extenstion
+]
