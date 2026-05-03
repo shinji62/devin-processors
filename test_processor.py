@@ -31,26 +31,23 @@ def test_no_trigger(processor):
     assert not processor._should_trigger(issue, issue["title"])
 
 
-def test_extract_pr(processor):
-    """Test PR URL extraction from session data."""
-    data = {"output": "PR_URL: https://github.com/x/y/pull/1"}
-    assert processor._extract_pr_url(data) == "https://github.com/x/y/pull/1"
-
-
 @patch.object(DevinProcessor, "_create_devin_session")
 @patch.object(DevinProcessor, "_wait_for_devin")
 @patch.object(DevinProcessor, "_comment_issue")
 def test_happy_path(m_comment, m_wait, m_create, processor):
     """Test successful issue processing - Devin handles the issue."""
     m_create.return_value = "s1"
-    m_wait.return_value = {
-        "status_enum": "finished",
-        "output": "PR_URL: https://github.com/x/y/pull/2"
-    }
+    m_wait.return_value = {"status_enum": "finished", "output": "PR_URL: https://github.com/x/y/pull/2"}
 
     payload = {
-        "issue": {"title": "[auto-fix] bug", "body": "", "number": 1, "labels": [], "html_url": "https://github.com/x/y/issues/1"},
-        "repository": {"full_name": "x/y"}
+        "issue": {
+            "title": "[auto-fix] bug",
+            "body": "",
+            "number": 1,
+            "labels": [],
+            "html_url": "https://github.com/x/y/issues/1",
+        },
+        "repository": {"full_name": "x/y"},
     }
 
     processor.handle_issue_event(payload)
@@ -72,7 +69,7 @@ def test_exception(m_comment, m_create, processor):
 
     payload = {
         "issue": {"title": "[auto-fix]", "body": "", "number": 1, "labels": []},
-        "repository": {"full_name": "x/y"}
+        "repository": {"full_name": "x/y"},
     }
 
     processor.handle_issue_event(payload)

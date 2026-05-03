@@ -50,10 +50,7 @@ class DevinProcessor:
         # Warn about missing required variables
         missing_vars = [k for k, v in env_status.items() if v == "MISSING" and k != "LOG_LEVEL"]
         if missing_vars:
-            self.logger.warning(
-                "Missing required environment variables",
-                extra={"missing": missing_vars}
-            )
+            self.logger.warning("Missing required environment variables", extra={"missing": missing_vars})
 
         self.metrics = {
             "events_received": 0,
@@ -157,8 +154,8 @@ class DevinProcessor:
                     "pr_number": pr_number,
                     "repo": repo_name,
                     "author": author,
-                    "reason": "PR created by Devin bot"
-                }
+                    "reason": "PR created by Devin bot",
+                },
             )
             return
 
@@ -300,6 +297,7 @@ REASON: <short explanation>
             raise Exception(res.text)
 
         return res.json()["session_id"]
+
     @retry(
         stop=stop_after_attempt(5), wait=wait_exponential(min=1, max=10), retry=retry_if_exception_type(RetryableError)
     )
@@ -379,7 +377,6 @@ Provide your review as comments on the PR. Focus on:
 
         return res.json()["session_id"]
 
-
     @retry(
         stop=stop_after_attempt(5), wait=wait_exponential(min=1, max=10), retry=retry_if_exception_type(RetryableError)
     )
@@ -402,7 +399,7 @@ Provide your review as comments on the PR. Focus on:
             extra={
                 "session_id": session_id,
                 "status": response_data.get("status"),
-            }
+            },
         )
         self.logger.debug(
             "devin_get_session_response_raw",
@@ -438,12 +435,7 @@ Provide your review as comments on the PR. Focus on:
 
             # Debug: Log full response from Devin
             self.logger.debug(
-                "devin_full_response",
-                extra={
-                    "session_id": session_id,
-                    "status": status,
-                    "full_data": data
-                }
+                "devin_full_response", extra={"session_id": session_id, "status": status, "full_data": data}
             )
 
             self.logger.info("devin_status", extra={"session_id": session_id, "status": status})
@@ -459,16 +451,13 @@ Provide your review as comments on the PR. Focus on:
                             "session_id": session_id,
                             "last_status": status,
                             "elapsed_seconds": elapsed,
-                            "timeout_seconds": timeout
-                        }
+                            "timeout_seconds": timeout,
+                        },
                     )
-                    self._log_failure_detail(session_id, {
-                        **last_known_data,
-                        "timeout_info": {
-                            "elapsed_seconds": elapsed,
-                            "last_status": status
-                        }
-                    })
+                    self._log_failure_detail(
+                        session_id,
+                        {**last_known_data, "timeout_info": {"elapsed_seconds": elapsed, "last_status": status}},
+                    )
                     raise Exception(f"Timeout after {elapsed:.0f}s. Last status: {status}")
 
                 time.sleep(5)
@@ -477,11 +466,7 @@ Provide your review as comments on the PR. Focus on:
             # Any other status is terminal - stop polling and return
             self.logger.info(
                 "devin_session_final_response",
-                extra={
-                    "session_id": session_id,
-                    "status": status,
-                    "full_response": data
-                }
+                extra={"session_id": session_id, "status": status, "full_response": data},
             )
 
             if status != "exit":
@@ -515,44 +500,6 @@ Provide your review as comments on the PR. Focus on:
     # ----------------------------------------
     # UTIL
     # ----------------------------------------
-
-    def _extract_pr_url(self, data: dict[str, Any]) -> str | None:
-        """Extract PR URL from Devin session data.
-
-        Args:
-            data: Session data dictionary.
-
-        Returns:
-            str or None: PR URL if found, None otherwise.
-        """
-        text = json.dumps(data)
-
-        # Check if Devin explicitly said no PR was created
-        if "PR_URL: NONE" in text:
-            return None
-
-        # Try to find a GitHub PR URL
-        match = re.search(r"https://github\.com/[^\s]+/pull/\d+", text)
-        return match.group(0) if match else None
-
-    def _extract_no_pr_reason(self, data: dict[str, Any]) -> str | None:
-        """Extract reason why no PR was created from Devin session data.
-
-        Args:
-            data: Session data dictionary.
-
-        Returns:
-            str or None: Reason if found, None otherwise.
-        """
-        text = json.dumps(data)
-
-        # Look for REASON: after PR_URL: NONE
-        if "PR_URL: NONE" in text:
-            reason_match = re.search(r"REASON:\s*(.+?)(?:\n|$|\")", text)
-            if reason_match:
-                return reason_match.group(1).strip()
-
-        return None
 
     def _comment_issue(self, repo: str, number: int, message: str) -> None:
         """Post a comment on a GitHub issue.

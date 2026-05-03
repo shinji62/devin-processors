@@ -23,8 +23,7 @@ class ExtraFieldsFormatter(logging.Formatter):
         if not extra:
             return message
         extra_fields = " ".join(
-            f"{key}={json.dumps(value, default=str, ensure_ascii=False)}"
-            for key, value in extra.items()
+            f"{key}={json.dumps(value, default=str, ensure_ascii=False)}" for key, value in extra.items()
         )
         return f"{message} {extra_fields}"
 
