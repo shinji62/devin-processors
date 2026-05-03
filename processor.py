@@ -516,44 +516,6 @@ Provide your review as comments on the PR. Focus on:
     # UTIL
     # ----------------------------------------
 
-    def _extract_pr_url(self, data: dict[str, Any]) -> str | None:
-        """Extract PR URL from Devin session data.
-
-        Args:
-            data: Session data dictionary.
-
-        Returns:
-            str or None: PR URL if found, None otherwise.
-        """
-        text = json.dumps(data)
-
-        # Check if Devin explicitly said no PR was created
-        if "PR_URL: NONE" in text:
-            return None
-
-        # Try to find a GitHub PR URL
-        match = re.search(r"https://github\.com/[^\s]+/pull/\d+", text)
-        return match.group(0) if match else None
-
-    def _extract_no_pr_reason(self, data: dict[str, Any]) -> str | None:
-        """Extract reason why no PR was created from Devin session data.
-
-        Args:
-            data: Session data dictionary.
-
-        Returns:
-            str or None: Reason if found, None otherwise.
-        """
-        text = json.dumps(data)
-
-        # Look for REASON: after PR_URL: NONE
-        if "PR_URL: NONE" in text:
-            reason_match = re.search(r"REASON:\s*(.+?)(?:\n|$|\")", text)
-            if reason_match:
-                return reason_match.group(1).strip()
-
-        return None
-
     def _comment_issue(self, repo: str, number: int, message: str) -> None:
         """Post a comment on a GitHub issue.
 

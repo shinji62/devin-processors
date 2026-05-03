@@ -31,12 +31,6 @@ def test_no_trigger(processor):
     assert not processor._should_trigger(issue, issue["title"])
 
 
-def test_extract_pr(processor):
-    """Test PR URL extraction from session data."""
-    data = {"output": "PR_URL: https://github.com/x/y/pull/1"}
-    assert processor._extract_pr_url(data) == "https://github.com/x/y/pull/1"
-
-
 @patch.object(DevinProcessor, "_create_devin_session")
 @patch.object(DevinProcessor, "_wait_for_devin")
 @patch.object(DevinProcessor, "_comment_issue")
